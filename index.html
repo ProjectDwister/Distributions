@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distribution Details</title>
+  <style>
+    :root {
+      --charcoal: #202020;
+      --charcoal-2: #343434;
+      --graphite: #4a4a4a;
+      --trust-green: #12a88e;
+      --trust-green-dark: #087b68;
+      --trust-green-soft: #e8f7f4;
+      --paper: #ffffff;
+      --mist: #f5f7f7;
+      --warm-mist: #faf9f6;
+      --ink: #222222;
+      --muted: #6f7477;
+      --line: #e4e7e7;
+      --line-strong: #cfd7d6;
+      --error: #a61b1b;
+      --error-bg: #fff3f0;
+      --shadow: 0 20px 45px rgba(32, 32, 32, 0.10);
+      --shadow-soft: 0 10px 26px rgba(32, 32, 32, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.96) 0%, rgba(245, 247, 247, 0.96) 48%, rgba(232, 247, 244, 0.90) 100%),
+        radial-gradient(circle at 88% 14%, rgba(18, 168, 142, 0.18), transparent 30%);
+      background-attachment: fixed;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(18, 168, 142, 0.065) 1px, transparent 1px),
+        linear-gradient(rgba(32, 32, 32, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 34px));
+      margin: 0 auto;
+      padding: 32px 0 52px;
+      position: relative;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 16px;
+      color: var(--charcoal);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 780px;
+      font-size: clamp(2.1rem, 4.4vw, 4.1rem);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+      color: var(--charcoal);
+      text-wrap: balance;
+    }
+
+    h1::after {
+      content: "";
+      display: block;
+      width: 84px;
+      height: 4px;
+      margin-top: 14px;
+      background: linear-gradient(90deg, var(--trust-green), transparent);
+      border-radius: 999px;
+    }
+
+    .subtitle {
+      margin: 16px 0 0;
+      color: var(--graphite);
+      font-size: clamp(0.98rem, 1.7vw, 1.16rem);
+      letter-spacing: 0.01em;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .filter-button {
+      border: 1px solid var(--line-strong);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--charcoal-2);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(32, 32, 32, 0.06);
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .filter-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--trust-green);
+      color: var(--trust-green-dark);
+      box-shadow: 0 10px 24px rgba(18, 168, 142, 0.12);
+    }
+
+    .filter-button.active {
+      border-color: var(--trust-green);
+      background: var(--trust-green);
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(18, 168, 142, 0.22);
+    }
+
+    .card {
+      position: relative;
+      width: min(960px, 100%);
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      display: block;
+      height: 5px;
+      background: linear-gradient(90deg, var(--charcoal), var(--graphite) 42%, var(--trust-green));
+    }
+
+    .status {
+      display: none;
+    }
+
+
+    .error {
+      margin: 24px;
+      padding: 20px;
+      border: 1px solid #f1b6a8;
+      background: var(--error-bg);
+      color: var(--error);
+      border-radius: 2px;
+      line-height: 1.55;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-height: 70vh;
+      overflow: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(18, 168, 142, 0.48) transparent;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: rgba(18, 168, 142, 0.34);
+      border-radius: 999px;
+      border: 3px solid transparent;
+      background-clip: content-box;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      min-width: 640px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+      font-size: 0.95rem;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--charcoal);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 850;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border-bottom: 3px solid var(--trust-green);
+    }
+
+    th:first-child {
+      padding-left: 20px;
+    }
+
+    td:first-child {
+      padding-left: 20px;
+      color: var(--charcoal);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    td:nth-child(2) {
+      color: var(--trust-green-dark);
+      font-weight: 760;
+    }
+
+    td::before {
+      display: none;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr {
+      transition: background 150ms ease, box-shadow 150ms ease;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--warm-mist);
+    }
+
+    tbody tr:hover {
+      background: var(--trust-green-soft);
+      box-shadow: inset 4px 0 0 var(--trust-green);
+    }
+
+    th:nth-child(3),
+    th:nth-child(4),
+    td:nth-child(3),
+    td:nth-child(4) {
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    td:nth-child(3),
+    td:nth-child(4) {
+      font-variant-numeric: tabular-nums;
+      color: var(--charcoal-2);
+      font-weight: 700;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 6px 10px;
+      border: 1px solid rgba(18, 168, 142, 0.22);
+      background: var(--trust-green-soft);
+      color: var(--trust-green-dark);
+      font-size: 0.76rem;
+      font-weight: 850;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .type-badge.reit {
+      border-color: rgba(32, 32, 32, 0.16);
+      background: #f1f3f3;
+      color: var(--charcoal-2);
+    }
+
+    .type-badge.smreit {
+      border-color: rgba(8, 123, 104, 0.26);
+      background: #dff3ef;
+      color: var(--trust-green-dark);
+    }
+
+    .empty {
+      padding: 48px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .footer-disclaimer {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--trust-green);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.55;
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (max-width: 720px) {
+      body {
+        background: linear-gradient(150deg, #ffffff 0%, var(--mist) 58%, var(--trust-green-soft) 100%);
+        background-attachment: scroll;
+      }
+
+      body::before {
+        display: none;
+      }
+
+      .page {
+        width: 100%;
+        padding: 14px 10px 24px;
+      }
+
+      .hero {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      h1 {
+        font-size: clamp(1.95rem, 10vw, 2.75rem);
+        line-height: 1;
+        letter-spacing: -0.045em;
+        padding: 0 2px;
+      }
+
+      h1::after {
+        width: 68px;
+        height: 3px;
+        margin-top: 10px;
+      }
+
+      .filter-group {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin: 12px -10px 0;
+        padding: 10px;
+        overflow-x: auto;
+        background: rgba(255, 255, 255, 0.92);
+        border-top: 1px solid rgba(228, 231, 231, 0.75);
+        border-bottom: 1px solid rgba(228, 231, 231, 0.95);
+        backdrop-filter: blur(10px);
+        scrollbar-width: none;
+      }
+
+      .filter-group::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filter-button {
+        flex: 0 0 auto;
+        padding: 8px 13px;
+        font-size: 0.82rem;
+        box-shadow: none;
+      }
+
+      .card {
+        width: min(430px, 100%);
+        margin: 0 auto;
+        border-left: 0;
+        border-right: 0;
+        box-shadow: none;
+      }
+
+      .card::before {
+        height: 4px;
+      }
+
+      .table-wrap {
+        max-height: none;
+        overflow: visible;
+        padding: 8px;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      table {
+        min-width: 0;
+        background: transparent;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody tr {
+        width: min(390px, 100%);
+        margin: 0 auto 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: var(--shadow-soft);
+      }
+
+      tbody tr:nth-child(even) {
+        background: #ffffff;
+      }
+
+      tbody tr:hover {
+        background: #ffffff;
+        box-shadow: var(--shadow-soft);
+      }
+
+      td {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--line);
+        text-align: left !important;
+        font-size: 0.92rem;
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
+      td:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      td:first-child {
+        padding-left: 0;
+        padding-top: 0;
+        font-size: 1rem;
+        line-height: 1.3;
+      }
+
+      td::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 0.68rem;
+        font-weight: 850;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+
+      .type-badge {
+        min-width: auto;
+        width: fit-content;
+        padding: 5px 9px;
+        font-size: 0.7rem;
+      }
+
+      .empty {
+        padding: 34px 18px;
+        font-size: 0.92rem;
+      }
+
+      .error {
+        margin: 14px;
+        padding: 16px;
+        font-size: 0.9rem;
+      }
+
+      .footer-disclaimer {
+        margin: 12px 0 0;
+        padding: 13px 14px;
+        border-left-width: 3px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        box-shadow: none;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .page {
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .card {
+        width: min(360px, 100%);
+      }
+
+      tbody tr {
+        width: min(336px, 100%);
+        padding: 10px 11px;
+      }
+
+      h1 {
+        font-size: 1.9rem;
+      }
+
+      td {
+        grid-template-columns: 84px minmax(0, 1fr);
+        gap: 7px;
+      }
+
+      .filter-button {
+        padding: 8px 11px;
+        font-size: 0.78rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div>
+        <h1>Distribution Details</h1>
+        <div class="filter-group" aria-label="Filter distribution records by asset type">
+          <button class="filter-button active" type="button" data-filter="all">All</button>
+          <button class="filter-button" type="button" data-filter="invit">InvITs</button>
+          <button class="filter-button" type="button" data-filter="reit">REITs</button>
+          <button class="filter-button" type="button" data-filter="smreit">SMREITs</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-live="polite">
+      <div id="status" class="status" hidden></div>
+      <div id="error" class="error" hidden></div>
+      <div id="tableWrap" class="table-wrap" hidden></div>
+    </section>
+
+    <footer class="footer-disclaimer">
+      <strong>Disclaimer:</strong> This page is for information only. Please verify all distribution details, record dates and values with official exchange filings or company announcements before making any decision.
+    </footer>
+  </main>
+
+  <script>
+    const SHEET_ID = "19Li0oAcKiDcP-kqdSSvS__xy8Amie0rfSax4ZS3vE68";
+    const SHEET_NAME = "Dashboard";
+
+    const statusEl = document.getElementById("status");
+    const errorEl = document.getElementById("error");
+    const tableWrapEl = document.getElementById("tableWrap");
+    // Refresh controls removed from the page. Kept as nullable references in case they are restored later.
+    const updatedEl = document.getElementById("updated");
+    const refreshButton = document.getElementById("refreshButton");
+    const filterButtons = document.querySelectorAll(".filter-button");
+
+    let dashboardData = null;
+    let activeFilter = "all";
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function getCellValue(cell) {
+      if (!cell) return "";
+      return cell.f ?? cell.v ?? "";
+    }
+
+    function formatDateValue(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+
+      if (raw.startsWith("Date(") && raw.endsWith(")")) {
+        const parts = raw.slice(5, -1).split(",").map(Number);
+        if (parts.length === 3 && parts.every((part) => !Number.isNaN(part))) {
+          return new Date(parts[0], parts[1], parts[2]).toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+          });
+        }
+      }
+
+      const parsedDate = new Date(raw);
+      const containsDateSeparator = raw.includes("-") || raw.includes("/");
+      if (!Number.isNaN(parsedDate.getTime()) && containsDateSeparator) {
+        return parsedDate.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric"
+        });
+      }
+
+      return raw;
+    }
+
+    function numericTextFrom(value) {
+      return String(value ?? "")
+        .split("")
+        .filter((char) => "0123456789.-".includes(char))
+        .join("");
+    }
+
+    function formatDistributionValue(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return "";
+
+      const numeric = Number(numericTextFrom(raw));
+      if (!Number.isNaN(numeric) && numericTextFrom(raw) !== "") {
+        const formatted = numeric.toLocaleString("en-IN", {
+          minimumFractionDigits: Number.isInteger(numeric) ? 0 : 2,
+          maximumFractionDigits: 4
+        });
+        return raw.includes("₹") || raw.toLowerCase().includes("rs") ? `₹${formatted}` : formatted;
+      }
+
+      return raw;
+    }
+
+    function normalizeType(value) {
+      const raw = String(value ?? "").toLowerCase();
+      const normalized = raw
+        .split("")
+        .filter((char) => "abcdefghijklmnopqrstuvwxyz0123456789".includes(char))
+        .join("");
+
+      // Detect SMREIT first so values like "SM REIT", "SM-REIT", or "SM REITs"
+      // do not get clubbed with regular REITs.
+      if (normalized.includes("smreit") || normalized.includes("smallmediumreit")) return "smreit";
+      if (normalized.includes("invit")) return "invit";
+      if (normalized.includes("reit")) return "reit";
+      return normalized;
+    }
+
+    function renderTypeBadge(value) {
+      const type = String(value ?? "").trim();
+      const badgeClass = normalizeType(type) || "invit";
+
+      return `<span class="type-badge ${badgeClass}">${escapeHtml(type || "-")}</span>`;
+    }
+
+    function formatColumnValue(label, value) {
+      if (label === "Type") return renderTypeBadge(value);
+      if (label === "Record Date") return escapeHtml(formatDateValue(value));
+      if (label === "Distribution/ Unit") return escapeHtml(formatDistributionValue(value));
+      return escapeHtml(value);
+    }
+
+    function parseGoogleResponse(text) {
+      const jsonStart = text.indexOf("{");
+      const jsonEnd = text.lastIndexOf("}");
+      if (jsonStart === -1 || jsonEnd === -1) {
+        throw new Error("Google Sheets returned an unexpected response.");
+      }
+      return JSON.parse(text.slice(jsonStart, jsonEnd + 1));
+    }
+
+    function renderTable(data) {
+      const sourceRows = data.table.rows || [];
+
+      // The URL uses headers=1, so Google Sheets treats only row 1 as headers.
+      // Therefore data.table.rows starts from sheet row 2 and includes rows 2, 3, 4, etc.
+      const dataRows = sourceRows;
+      const expectedHeaders = ["Name", "Type", "Record Date", "Distribution/ Unit"];
+
+      const columns = expectedHeaders.map((label, index) => ({ label, index }));
+
+      const nonEmptyRows = dataRows.filter((row) =>
+        columns.some((col) => String(getCellValue(row.c[col.index])).trim() !== "")
+      );
+
+      const filteredRows = activeFilter === "all"
+        ? nonEmptyRows
+        : nonEmptyRows.filter((row) => normalizeType(getCellValue(row.c[1])) === activeFilter);
+
+      if (!filteredRows.length) {
+        const filterLabel = activeFilter === "all" ? "" : ` for ${activeFilter.toUpperCase()}`;
+        tableWrapEl.innerHTML = `<div class="empty">No distribution records found${filterLabel}.</div>`;
+        tableWrapEl.hidden = false;
+
+        return;
+      }
+
+      const thead = columns
+        .map((col) => `<th scope="col">${escapeHtml(col.label)}</th>`)
+        .join("");
+
+      const tbody = filteredRows
+        .map((row) => {
+          const cells = columns
+            .map((col) => {
+              const value = getCellValue(row.c[col.index]);
+              return `<td data-label="${escapeHtml(col.label)}">${formatColumnValue(col.label, value)}</td>`;
+            })
+            .join("");
+          return `<tr>${cells}</tr>`;
+        })
+        .join("");
+
+      tableWrapEl.innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+      tableWrapEl.hidden = false;
+
+    }
+
+    function setActiveFilter(filter) {
+      activeFilter = filter;
+
+      filterButtons.forEach((button) => {
+        const isActive = button.dataset.filter === activeFilter;
+        button.classList.toggle("active", isActive);
+        button.setAttribute("aria-pressed", String(isActive));
+      });
+
+      if (dashboardData) {
+        renderTable(dashboardData);
+      }
+    }
+
+    async function loadDashboard() {
+      if (refreshButton) refreshButton.disabled = true;
+      statusEl.hidden = true;
+      statusEl.innerHTML = "";
+      errorEl.hidden = true;
+      tableWrapEl.hidden = true;
+      tableWrapEl.innerHTML = "";
+
+      const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&headers=1&cacheBust=${Date.now()}`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`Google Sheets returned HTTP ${response.status}.`);
+        }
+
+        const text = await response.text();
+        const data = parseGoogleResponse(text);
+
+        if (data.status === "error") {
+          const message = data.errors?.map((error) => error.detailed_message || error.message).join(" ") || "Google Sheets returned an error.";
+          throw new Error(message);
+        }
+
+        dashboardData = data;
+        renderTable(dashboardData);
+        statusEl.hidden = true;
+        if (updatedEl) updatedEl.textContent = `Updated ${new Date().toLocaleString()}`;
+      } catch (error) {
+        statusEl.hidden = true;
+        errorEl.hidden = false;
+        errorEl.innerHTML = `
+          <strong>Could not load the Dashboard sheet.</strong><br>
+          ${escapeHtml(error.message)}<br><br>
+          Make sure the Google Sheet is shared as <strong>Anyone with the link can view</strong>, or publish the sheet to the web. Then reload this page.
+        `;
+      } finally {
+        if (refreshButton) refreshButton.disabled = false;
+      }
+    }
+
+    filterButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.classList.contains("active")));
+      button.addEventListener("click", () => setActiveFilter(button.dataset.filter));
+    });
+
+    if (refreshButton) refreshButton.addEventListener("click", loadDashboard);
+    loadDashboard();
+  </script>
+</body>
+</html>
