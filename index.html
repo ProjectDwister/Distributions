@@ -88,13 +88,6 @@
       border-radius: 999px;
     }
 
-    .subtitle {
-      margin: 16px 0 0;
-      color: var(--graphite);
-      font-size: clamp(0.98rem, 1.7vw, 1.16rem);
-      letter-spacing: 0.01em;
-    }
-
     .filter-group {
       display: flex;
       flex-wrap: wrap;
@@ -155,7 +148,6 @@
       display: none;
     }
 
-
     .error {
       margin: 24px;
       padding: 20px;
@@ -169,18 +161,6 @@
     .table-wrap {
       width: 100%;
       overflow: visible;
-    }
-
-    .table-wrap::-webkit-scrollbar {
-      height: 10px;
-      width: 10px;
-    }
-
-    .table-wrap::-webkit-scrollbar-thumb {
-      background: rgba(18, 168, 142, 0.34);
-      border-radius: 999px;
-      border: 3px solid transparent;
-      background-clip: content-box;
     }
 
     table {
@@ -253,8 +233,10 @@
 
     th:nth-child(3),
     th:nth-child(4),
+    th:nth-child(5),
     td:nth-child(3),
-    td:nth-child(4) {
+    td:nth-child(4),
+    td:nth-child(5) {
       text-align: center;
       vertical-align: middle;
     }
@@ -264,6 +246,33 @@
       font-variant-numeric: tabular-nums;
       color: var(--charcoal-2);
       font-weight: 700;
+    }
+
+    .whatsapp-share {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: #25d366;
+      color: #ffffff;
+      text-decoration: none;
+      box-shadow: 0 8px 18px rgba(37, 211, 102, 0.24);
+      transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+    }
+
+    .whatsapp-share:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+      box-shadow: 0 10px 22px rgba(37, 211, 102, 0.30);
+    }
+
+    .whatsapp-share svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+      fill: currentColor;
     }
 
     .type-badge {
@@ -308,7 +317,8 @@
     }
 
     .footer-disclaimer {
-      margin-top: 18px;
+      margin: 18px auto 0;
+      width: min(960px, 100%);
       padding: 16px 18px;
       border-left: 4px solid var(--trust-green);
       background: rgba(255, 255, 255, 0.72);
@@ -480,6 +490,11 @@
         font-size: 0.7rem;
       }
 
+      .whatsapp-share {
+        width: 34px;
+        height: 34px;
+      }
+
       .empty {
         padding: 34px 18px;
         font-size: 0.92rem;
@@ -492,6 +507,7 @@
       }
 
       .footer-disclaimer {
+        width: 100%;
         margin: 12px 0 0;
         padding: 13px 14px;
         border-left-width: 3px;
@@ -564,7 +580,6 @@
     const statusEl = document.getElementById("status");
     const errorEl = document.getElementById("error");
     const tableWrapEl = document.getElementById("tableWrap");
-    // Refresh controls removed from the page. Kept as nullable references in case they are restored later.
     const updatedEl = document.getElementById("updated");
     const refreshButton = document.getElementById("refreshButton");
     const filterButtons = document.querySelectorAll(".filter-button");
@@ -625,8 +640,9 @@
       const raw = String(value ?? "").trim();
       if (!raw) return "";
 
-      const numeric = Number(numericTextFrom(raw));
-      if (!Number.isNaN(numeric) && numericTextFrom(raw) !== "") {
+      const numericText = numericTextFrom(raw);
+      const numeric = Number(numericText);
+      if (!Number.isNaN(numeric) && numericText !== "") {
         const formatted = numeric.toLocaleString("en-IN", {
           minimumFractionDigits: Number.isInteger(numeric) ? 0 : 2,
           maximumFractionDigits: 4
@@ -644,8 +660,6 @@
         .filter((char) => "abcdefghijklmnopqrstuvwxyz0123456789".includes(char))
         .join("");
 
-      // Detect SMREIT first so values like "SM REIT", "SM-REIT", or "SM REITs"
-      // do not get clubbed with regular REITs.
       if (normalized.includes("smreit") || normalized.includes("smallmediumreit")) return "smreit";
       if (normalized.includes("invit")) return "invit";
       if (normalized.includes("reit")) return "reit";
@@ -655,7 +669,6 @@
     function renderTypeBadge(value) {
       const type = String(value ?? "").trim();
       const badgeClass = normalizeType(type) || "invit";
-
       return `<span class="type-badge ${badgeClass}">${escapeHtml(type || "-")}</span>`;
     }
 
@@ -664,6 +677,30 @@
       if (label === "Record Date") return escapeHtml(formatDateValue(value));
       if (label === "Distribution/ Unit") return escapeHtml(formatDistributionValue(value));
       return escapeHtml(value);
+    }
+
+    function whatsappIconSvg() {
+      return '<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16.04 3.2c-7.02 0-12.73 5.63-12.73 12.56 0 2.2.59 4.35 1.72 6.24L3.2 28.8l6.98-1.79a12.9 12.9 0 0 0 5.86 1.42c7.02 0 12.73-5.63 12.73-12.56S23.06 3.2 16.04 3.2Zm0 22.99c-1.9 0-3.76-.51-5.39-1.48l-.39-.23-4.14 1.06 1.1-4.01-.26-.41a10.25 10.25 0 0 1-1.42-5.25c0-5.69 4.71-10.32 10.5-10.32s10.5 4.63 10.5 10.32-4.71 10.32-10.5 10.32Zm5.76-7.72c-.32-.16-1.88-.92-2.17-1.03-.29-.11-.5-.16-.71.16-.21.31-.81 1.03-.99 1.24-.18.21-.37.24-.68.08-.32-.16-1.34-.49-2.55-1.56-.94-.83-1.58-1.86-1.76-2.17-.18-.31-.02-.48.14-.64.14-.14.32-.37.47-.55.16-.18.21-.31.32-.52.11-.21.05-.39-.03-.55-.08-.16-.71-1.69-.97-2.32-.26-.61-.52-.53-.71-.54h-.6c-.21 0-.55.08-.84.39-.29.31-1.1 1.08-1.1 2.62s1.13 3.04 1.29 3.25c.16.21 2.22 3.36 5.37 4.71.75.32 1.34.51 1.79.65.75.24 1.43.21 1.97.13.6-.09 1.88-.76 2.14-1.49.26-.73.26-1.36.18-1.49-.08-.13-.29-.21-.6-.37Z"/></svg>';
+    }
+
+    function buildShareMessage(row) {
+      const name = getCellValue(row.c[0]);
+      const recordDate = formatDateValue(getCellValue(row.c[2]));
+      const distribution = formatDistributionValue(getCellValue(row.c[3]));
+      const lines = [
+        "📊 Distribution Details",
+        "",
+        `🏢 Name: ${name || "-"}`,
+        `📅 Record Date: ${recordDate || "-"}`,
+        `🪙 Distribution/Unit: ${distribution || "-"}`
+      ];
+
+      return lines.join(String.fromCharCode(10));
+    }
+
+    function renderWhatsappShare(row) {
+      const message = encodeURIComponent(buildShareMessage(row));
+      return `<a class="whatsapp-share" href="https://wa.me/?text=${message}" target="_blank" rel="noopener noreferrer" aria-label="Share this distribution detail on WhatsApp" title="Share on WhatsApp">${whatsappIconSvg()}</a>`;
     }
 
     function parseGoogleResponse(text) {
@@ -677,16 +714,12 @@
 
     function renderTable(data) {
       const sourceRows = data.table.rows || [];
-
-      // The URL uses headers=1, so Google Sheets treats only row 1 as headers.
-      // Therefore data.table.rows starts from sheet row 2 and includes rows 2, 3, 4, etc.
-      const dataRows = sourceRows;
-      const expectedHeaders = ["Name", "Type", "Record Date", "Distribution/ Unit"];
-
+      const expectedHeaders = ["Name", "Type", "Record Date", "Distribution/ Unit", "Share"];
       const columns = expectedHeaders.map((label, index) => ({ label, index }));
+      const dataColumns = columns.filter((col) => col.label !== "Share");
 
-      const nonEmptyRows = dataRows.filter((row) =>
-        columns.some((col) => String(getCellValue(row.c[col.index])).trim() !== "")
+      const nonEmptyRows = sourceRows.filter((row) =>
+        dataColumns.some((col) => String(getCellValue(row.c[col.index])).trim() !== "")
       );
 
       const filteredRows = activeFilter === "all"
@@ -697,7 +730,6 @@
         const filterLabel = activeFilter === "all" ? "" : ` for ${activeFilter.toUpperCase()}`;
         tableWrapEl.innerHTML = `<div class="empty">No distribution records found${filterLabel}.</div>`;
         tableWrapEl.hidden = false;
-
         return;
       }
 
@@ -710,7 +742,8 @@
           const cells = columns
             .map((col) => {
               const value = getCellValue(row.c[col.index]);
-              return `<td data-label="${escapeHtml(col.label)}">${formatColumnValue(col.label, value)}</td>`;
+              const cellContent = col.label === "Share" ? renderWhatsappShare(row) : formatColumnValue(col.label, value);
+              return `<td data-label="${escapeHtml(col.label)}">${cellContent}</td>`;
             })
             .join("");
           return `<tr>${cells}</tr>`;
@@ -719,7 +752,6 @@
 
       tableWrapEl.innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
       tableWrapEl.hidden = false;
-
     }
 
     function setActiveFilter(filter) {
@@ -777,12 +809,37 @@
       }
     }
 
+    function runSelfTests() {
+      const testRow = {
+        c: [
+          { v: "Test Asset" },
+          { v: "SM-REIT" },
+          { v: "2026-04-30" },
+          { v: "₹1.2345" }
+        ]
+      };
+      const shareMessage = buildShareMessage(testRow);
+
+      console.assert(normalizeType("SM REIT") === "smreit", "SM REIT should normalize to smreit");
+      console.assert(normalizeType("SM-REIT") === "smreit", "SM-REIT should normalize to smreit");
+      console.assert(normalizeType("REIT") === "reit", "REIT should normalize to reit");
+      console.assert(normalizeType("InvIT") === "invit", "InvIT should normalize to invit");
+      console.assert(shareMessage.includes("Name: Test Asset"), "Share message should include row name");
+      console.assert(!shareMessage.includes("Type:"), "Share message should not include row type");
+      console.assert(!shareMessage.includes("official filings"), "Share message should not include disclaimer");
+      console.assert(shareMessage.includes(String.fromCharCode(10)), "Share message should contain line breaks");
+      console.assert(renderWhatsappShare(testRow).includes("https://wa.me/?text="), "WhatsApp share link should use wa.me endpoint");
+      console.assert(decodeURIComponent(renderWhatsappShare(testRow)).includes("📊 Distribution Details"), "Share link should include emoji title after decoding");
+      console.assert(shareMessage.includes("🪙 Distribution/Unit"), "Share message should use coin emoji for distribution line");
+    }
+
     filterButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.classList.contains("active")));
       button.addEventListener("click", () => setActiveFilter(button.dataset.filter));
     });
 
     if (refreshButton) refreshButton.addEventListener("click", loadDashboard);
+    runSelfTests();
     loadDashboard();
   </script>
 </body>
